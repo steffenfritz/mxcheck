@@ -66,10 +66,36 @@ func checkdnsblName(domainname string, dnsServer string) (map[string]string, map
 
 		if len(in.Answer) == 0 {
 			notlisted[dnsbl] = domainname
-		} else {
-			listed[dnsbl] = domainname
+			continue
 		}
+
+		// DNSBLs answer 127.255.255.x when they refuse the query, for example
+		// from an open public resolver. That is an error, not a listing.
+		if dnsblRefused(in) {
+			printError(dnsbl + " refused the query via " + dnsServer + ", result ignored")
+			continue
+		}
+
+		listed[dnsbl] = domainname
 	}
 
 	return listed, notlisted
+}
+
+// dnsblRefused reports whether a DNSBL answer only carries 127.255.255.x
+// codes, which DNSBL operators use for refused queries and errors.
+func dnsblRefused(in *dns.Msg) bool {
+	found := false
+	for _, rr := range in.Answer {
+		a, ok := rr.(*dns.A)
+		if !ok {
+			continue
+		}
+		ip := a.A.To4()
+		if ip == nil || ip[0] != 127 || ip[1] != 255 || ip[2] != 255 {
+			return false
+		}
+		found = true
+	}
+	return found
 }
