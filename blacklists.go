@@ -7,14 +7,12 @@ import (
 )
 
 // List of DNSBL services
-var dnsbllistip = []string{"ix.dnsbl.manitu.net.",
-	"b.barracudacentral.org.",
+var dnsbllistip = []string{"b.barracudacentral.org.",
 	"truncate.gbudb.net.",
 	"dnsbl.dronebl.org.",
 	"rblspamassassin.interserver.net.",
 	"bl.spamcop.net.",
 	"dnsbl-2.uceprotect.net.",
-	"spam.dnsbl.sorbs.net.",
 	"bl.mailspike.net."}
 
 var dnsbllistname = []string{"dbl.spamhaus.org.",
