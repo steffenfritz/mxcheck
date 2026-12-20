@@ -13,10 +13,10 @@ var dnsbllistip = []string{"b.barracudacentral.org.",
 	"rblspamassassin.interserver.net.",
 	"bl.spamcop.net.",
 	"dnsbl-2.uceprotect.net.",
-	"bl.mailspike.net."}
-
-var dnsbllistname = []string{"dbl.spamhaus.org.",
+	"bl.mailspike.net.",
 	"bl.0spam.org."}
+
+var dnsbllistname = []string{"dbl.spamhaus.org."}
 
 // checkdnsblIP checks if an IP address is listed in a DNS blacklist
 // We use an A record request as DNSBL answer to any type of request
