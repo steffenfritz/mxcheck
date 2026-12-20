@@ -42,6 +42,8 @@ mxcheck
 
 .BR \-b,\ --blacklist\fR
     Check if the service is on blacklists.
+    The Spamhaus DBL check needs a resolver that Spamhaus accepts (for example 9.9.9.9). Through large open public
+    resolvers such as the default 8.8.8.8 it reports every domain as not listed.
 
 .BR \-d,\ --dnsserver\fR
     The dns server to consult (default "8.8.8.8").

@@ -83,6 +83,10 @@ The second one uses a from and a to address from the mail server's scope, e.g.:
 
 If the first one returns ``Server is not an open relay`` and the second one returns `Server is probably an open relay` the server is not an open relay, but you can send mails from local to local addresses without authentication.
 
+# Blacklist checks and the DNS server
+
+The blacklist check (`-b`) asks the DNS blacklists through the resolver set with `-d`. Some lists refuse queries that come through large open public resolvers: the Spamhaus DBL answers with a 127.255.255.x code, which mxcheck reports as an ignored result, or answers NXDOMAIN for every name, which mxcheck reports as not listed. With the default 8.8.8.8 the DBL check therefore reports every domain as not listed. Use a resolver Spamhaus accepts, for example 9.9.9.9 (`-d 9.9.9.9`).
+
 # Documentation and contact
 
 mxcheck has a man page :)
