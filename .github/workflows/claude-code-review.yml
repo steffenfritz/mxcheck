@@ -12,6 +12,8 @@ on:
 
 jobs:
   claude-review:
+    # Fork PRs get no secrets or OIDC token, so the action cannot run there.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     # Optional: Filter by PR author
     # if: |
     #   github.event.pull_request.user.login == 'external-contributor' ||
