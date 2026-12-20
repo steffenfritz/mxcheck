@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net"
 	"strings"
 
 	"github.com/miekg/dns"
@@ -34,6 +35,12 @@ func checkdnsblIP(ipaddr string, dnsServer string) (map[string]string, map[strin
 
 		if err != nil && err.Error() != "no answer from DNS" {
 			printError(err.Error())
+		}
+
+		// Same refusal codes as in checkdnsblName, see isRefusalCode.
+		if len(resp) != 0 && isRefusalCode(net.ParseIP(resp)) {
+			printError(dnsbl + " refused the query via " + dnsServer + ", result ignored")
+			continue
 		}
 
 		if len(resp) != 0 {
@@ -91,11 +98,25 @@ func dnsblRefused(in *dns.Msg) bool {
 		if !ok {
 			continue
 		}
-		ip := a.A.To4()
-		if ip == nil || ip[0] != 127 || ip[1] != 255 || ip[2] != 255 {
+		if !isRefusalCode(a.A) {
 			return false
 		}
 		found = true
 	}
 	return found
+}
+
+// isRefusalCode reports whether ip is in 127.255.255.0/24. Spamhaus answers
+// from this range when it refuses a query, and none of these codes relate to
+// the queried name or address:
+//
+//	127.255.255.252  typing error in the DNSBL name
+//	127.255.255.254  query via a public/open resolver or generic rDNS
+//	127.255.255.255  excessive number of queries
+//
+// See https://www.spamhaus.org/resource-hub/dnsbl/using-our-public-mirrors-check-your-return-codes-now/
+// and https://docs.spamhaus.com/datasets/docs/source/10-data-type-documentation/datasets/040-zones.html
+func isRefusalCode(ip net.IP) bool {
+	ip = ip.To4()
+	return ip != nil && ip[0] == 127 && ip[1] == 255 && ip[2] == 255
 }
